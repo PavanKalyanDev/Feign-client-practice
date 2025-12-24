@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: Pavan_Microservice   # Eureka service name
+
+  # 🔥 REQUIRED for Feign + Resilience4j integration
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+
+  # 📧 Mail configuration
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ppspk7263@gmail.com
+    password: ljts mlxi xafi cofo
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+        debug: true
+
+server:
+  port: 8082
+
+# 🌐 Eureka Client
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+
+# 🔥 Resilience4j Circuit Breaker Configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      employeeServiceCB:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+      emailServiceCB:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 2
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+# 🩺 Actuator (VERY IMPORTANT for verification)
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+          - info
+          - circuitbreakers
+          - circuitbreakerevents
+  health:
+    circuitbreakers:
+      enabled: true
